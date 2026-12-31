@@ -96,59 +96,6 @@ function fallbackCopy(text) {
 }
 
 
-
-// const contactForm = document.getElementById("contactForm");
-
-// if (contactForm) {
-//     contactForm.addEventListener("submit", async function (e) {
-//         e.preventDefault();
-
-//         const button = contactForm.querySelector(".send-btn");
-//         const originalText = button.innerHTML;
-
-//         button.disabled = true;
-//         button.innerHTML = "Sending...";
-
-//         const formData = {
-//             name: contactForm.elements["name"].value.trim(),
-//             email: contactForm.elements["email"].value.trim(),
-//             subject: contactForm.elements["subject"].value.trim(),
-//             message: contactForm.elements["message"].value.trim()
-//         };
-
-//         try {
-//             const response = await fetch(
-//                 "http://localhost:5000/send-message",
-//                 {
-//                     method: "POST",
-//                     headers: {
-//                         "Content-Type": "application/json"
-//                     },
-//                     body: JSON.stringify(formData)
-//                 }
-//             );
-
-//             const result = await response.json();
-
-//             if (!response.ok) {
-//                 throw new Error(result.message || "Message failed!");
-//             }
-
-//             alert("Message sent successfully! ✓");
-//             contactForm.reset();
-
-//         } catch (error) {
-//             console.error(error);
-//             alert("Message could not be sent. Please try again.");
-//         } finally {
-//             button.disabled = false;
-//             button.innerHTML = originalText;
-//         }
-//     });
-// }
-
-
-
 const contactForm = document.getElementById("contact-form");
 
 if (contactForm) {
@@ -192,9 +139,9 @@ if (contactForm) {
             contactForm.reset();
 
         } catch (error) {
-            console.error(error);
+            console.error("Contact Form Error:", error);
 
-            status.textContent = error.message || "Message could not be sent!";
+            status.textContent = "Failed to send: " + error .message;
             status.style.color = "#ef4444";
 
         } finally {
