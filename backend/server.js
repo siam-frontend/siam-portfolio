@@ -46,8 +46,8 @@ Email: ${email}
 Subject: ${subject}
 
 Message:
-${message}
-                `
+${message}`
+                
             })
         });
 
