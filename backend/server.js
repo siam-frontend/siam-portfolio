@@ -37,7 +37,7 @@ app.post("/send-message", async (req, res) => {
             },
             body: JSON.stringify({
                 from: "Siam Creative <onboarding@resend.dev>",
-                to: [process.env.EMAIL_TO],
+                to: [String(process.env.EMAIL_TO || "").trim()],
                 reply_to: email,
                 subject: `Portfolio Message: ${subject}`,
                 text: `
