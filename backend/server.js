@@ -1,6 +1,6 @@
+
 // Server JS
 const express = require("express");
-const nodemailer = require("nodemailer");
 const cors = require("cors");
 require("dotenv").config();
 
@@ -10,10 +10,12 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Home Route
 app.get("/", (req, res) => {
     res.send("Siam Creative Server is Running!");
 });
 
+// Contact Form Route
 app.post("/send-message", async (req, res) => {
     try {
         const { name, email, subject, message } = req.body;
@@ -25,48 +27,61 @@ app.post("/send-message", async (req, res) => {
             });
         }
 
-        const transporter = nodemailer.createTransport({
-            service: "gmail",
-            auth: {
-                user: process.env.EMAIL_USER,
-                pass: process.env.EMAIL_PASS
-            }
+        // Send email using Resend API
+        const response = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+                "Authorization": `Bearer ${process.env.RESEND_API_KEY}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                from: "Siam Creative <onboarding@resend.dev>",
+                to: [process.env.EMAIL_TO],
+                reply_to: email,
+                subject: `Portfolio Message: ${subject}`,
+                text: `
+Name: ${name}
+Email: ${email}
+Subject: ${subject}
+
+Message:
+${message}
+                `
+            })
         });
 
-        await transporter.sendMail({
-            from: process.env.EMAIL_USER,
-            replyTo: email,
-            to: process.env.EMAIL_USER,
-            subject: `Portfolio Message: ${subject}`,
-            text: `
-            Name: ${name}
-            Email: ${email}
-            Subject: ${subject}
+        const result = await response.json();
 
-            Message:
-            ${message}
-            `
-        });
+        if (!response.ok) {
+            console.error("Resend Error:", result);
 
-        res.json({
+            return res.status(500).json({
+                success: false,
+                message: "Failed to send message."
+            });
+        }
+
+        console.log("Email sent successfully:", result.id);
+
+        return res.json({
             success: true,
             message: "Message sent successfully!"
         });
 
     } catch (error) {
-        console.error(error);
+        console.error("Server Error:", error);
 
-        res.status(500).json({
+        return res.status(500).json({
             success: false,
             message: "Failed to send message."
         });
     }
 });
 
+// Server
 const PORT = process.env.PORT || 5000;
 
 app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
 });
-
 
