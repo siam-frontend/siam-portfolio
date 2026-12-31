@@ -26,7 +26,8 @@ app.post("/send-message", async (req, res) => {
                 message: "Please fill in all fields."
             });
         }
-
+        // Debug
+        console.log("EMAIL_TO:", JSON.stringify(process.env.EMAIL_TO));
         // Send email using Resend API
         const response = await fetch("https://api.resend.com/emails", {
             method: "POST",
